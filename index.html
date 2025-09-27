@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#D4A017">
+<link rel="icon" href="icon-192.png"><title>Padoca Freelas (Mobile)</title>
+<style>
+  :root{--bg:#0b0b0b;--card:#121212;--text:#f5f5f5;--muted:#b0b0b0;--line:#262626;--primary:#D4A017;--accent:#10b981;--danger:#ef4444}
+  *{box-sizing:border-box} html,body{height:100%} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,Segoe UI,Roboto;-webkit-tap-highlight-color:transparent}
+  .app{display:flex;flex-direction:column;min-height:100vh}
+  header{padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:10}
+  h1{font-size:18px;margin:0;display:flex;align-items:center;gap:10px}
+  h1 .dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+  .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  main{flex:1;display:flex;flex-direction:column}
+  .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+  .tab{flex:1;text-align:center;padding:12px 4px;cursor:pointer;color:var(--muted);font-weight:600}
+  .tab.active{color:#fff;border-bottom:2px solid var(--primary)}
+  .screen{display:none;padding:12px}.screen.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  label{font-size:12px;color:#e2e2e2;display:block;margin:8px 0 6px}
+  input,select,textarea{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#181818;color:#fff;font-size:16px}
+  textarea{min-height:96px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(min-width:720px){.row,.row3{grid-template-columns:repeat(3,1fr)}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--line);padding:14px 16px;font-weight:700}
+  .btn.primary{background:var(--primary);color:#1a1300;border-color:#b58500}
+  .btn.ghost{background:#181818;color:#f5f5f5}
+  .btn.danger{background:#2a0b0b;color:#fecaca;border-color:#b91c1c}
+  .btn.success{background:#0f2a1f;color:#A7F3D0;border-color:#065f46}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .list{width:100%;border-collapse:collapse}
+  .list th,.list td{padding:12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#181818;border:1px solid var(--line);border-radius:999px;font-size:12px}
+  .status{padding:4px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+  .status.pago{background:#0f2a1f;color:#34d399;border-color:#065f46}
+  .status.pendente{background:#2a1a05;color:#fdba74;border-color:#9a3412}
+  .fab{position:fixed;right:16px;bottom:80px;background:var(--primary);color:#1a1300;font-weight:800;border:none;border-radius:999px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:26px}
+  .bottom{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px}
+  .muted{color:var(--muted)}
+</style></head>
+<body>
+<div class="app">
+  <header><h1><span class="dot"></span>Padoca Freelas</h1><div class="sub">Instalável (PWA) • Offline • WhatsApp</div></header>
+  <div class="tabs"><div class="tab active" data-screen="form">Novo</div><div class="tab" data-screen="list">Registros</div></div>
+  <main>
+    <section id="screen-form" class="screen active">
+      <div class="card">
+        <div class="row"><div><label>Data</label><input type="date" id="data"></div><div><label>Responsável</label><input id="responsavel" placeholder="Ex.: Rafael Costa"></div></div>
+        <div class="row"><div><label>Nome completo</label><input id="nome" placeholder="Ex.: João da Silva"></div><div><label>Chave PIX</label><input id="pix" placeholder="CPF/CNPJ/e-mail/telefone"></div></div>
+        <div class="row3"><div><label>Entrada</label><input type="time" id="entrada" inputmode="numeric"></div><div><label>Saída</label><input type="time" id="saida" inputmode="numeric"></div><div><label>Horas</label><input id="horas" readonly></div></div>
+        <div class="row"><div><label>Valor/hora (R$)</label><input id="valorHora" inputmode="decimal" placeholder="20,00"></div><div><label>Total a pagar</label><input id="total" readonly></div></div>
+        <div><label>Observações</label><textarea id="obs" placeholder="Ex.: Chegou 10 min adiantado"></textarea></div>
+        <div style="margin-top:8px" class="toolbar">
+          <label class="muted"><input type="checkbox" id="markPaid"> Marcar como pago</label>
+          <label class="muted"><input type="checkbox" id="sendWhats" checked> Enviar no WhatsApp</label>
+        </div>
+        <div id="errors" class="muted" style="margin-top:6px"></div>
+      </div>
+      <div class="bottom"><button id="btnLimpar" class="btn ghost" style="flex:1">Limpar</button><button id="btnSalvar" class="btn primary" style="flex:2">Salvar</button></div>
+    </section>
+    <section id="screen-list" class="screen">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:8px"><input id="q" placeholder="Buscar por nome, PIX ou responsável" style="flex:1"></div>
+        <div class="toolbar" style="margin-bottom:8px">
+          <select id="statusFiltro" style="flex:1"><option value="">Todos</option><option value="pago">Pagos</option><option value="pendente">Pendentes</option></select>
+          <input type="date" id="de" style="flex:1"><input type="date" id="ate" style="flex:1">
+        </div>
+        <div class="toolbar" style="margin-bottom:8px"><span class="chip" id="chipHoras">Horas: 00:00</span><span class="chip" id="chipValor">Total: R$ 0,00</span><span class="chip" id="chipPendente">Pendente: R$ 0,00</span></div>
+        <div class="card" style="padding:0"><table class="list" id="tabela"><thead><tr><th>Nome</th><th>Data</th><th>Horas</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="toolbar" style="margin-top:10px"><button id="btnExport" class="btn ghost" style="flex:1">Exportar CSV</button><button id="btnImport" class="btn ghost" style="flex:1">Importar CSV</button><button id="btnPdf" class="btn ghost" style="flex:1">PDF</button></div>
+      </div>
+    </section>
+  </main>
+  <button class="fab" id="fabNew" title="Novo">＋</button>
+</div>
+<input type="file" id="fileCsv" accept=".csv" style="display:none" />
+<script>
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+t.dataset.screen).classList.add('active');}));
+document.getElementById('fabNew').onclick=()=>{document.querySelector('.tab[data-screen="form"]').click();document.getElementById('nome').focus();};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));}
+const STORAGE_KEY="padoca_freelas_mobile_v1"; const WHATS_NUMBER="5519997644286";
+const $=id=>document.getElementById(id); const fmtBRL=n=>(new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n||0));
+const hhmm=mins=>{mins=Math.max(0,Math.round(mins));const h=Math.floor(mins/60),m=mins%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+const parseHHMM=t=>{if(!t)return 0;const [h,m]=t.split(':').map(Number);return h*60+m}; function calcHours(a,b){if(!a||!b)return 0;let s=parseHHMM(a),e=parseHHMM(b);if(e<s)e+=1440;return (e-s)/60;}
+function resumoMensagem(r){return ["Resumo do lançamento:",`• Data: ${r.data}`,`• Nome: ${r.nome}`,`• Entrada: ${r.entrada}`,`• Saída: ${r.saida}`,`• Horas: ${hhmm((r.horas||0)*60)}`,`• Valor/hora: R$ ${(r.valorHora||0).toFixed(2).replace('.',',')}`,`• Total: R$ ${(r.total||0).toFixed(2).replace('.',',')}`,`• PIX: ${r.pix}`,`• Responsável: ${r.responsavel}`,`• Status: ${r.pago?'PAGO':'PENDENTE'}`,r.obs?`• Obs: ${r.obs}`:'`].filter(Boolean).join('\n');}
+function enviarWhats(r){const url=`https://wa.me/${WHATS_NUMBER}?text=${encodeURIComponent(resumoMensagem(r))}`; window.open(url,'_blank');}
+let rows=[]; try{rows=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{rows=[]} function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(rows))}
+function render(){const q=$('q')?.value?.trim().toLowerCase()||''; const d1=$('de').value?new Date($('de').value):null; const d2=$('ate').value?new Date($('ate').value):null; const statusFiltro=$('statusFiltro').value; const tbody=document.querySelector('#tabela tbody'); tbody.innerHTML=''; let th=0,tv=0,tp=0;
+  rows.filter(r=>{const matchesQ=!q||r.nome.toLowerCase().includes(q)||String(r.pix).toLowerCase().includes(q)||String(r.responsavel).toLowerCase().includes(q); const d=new Date(r.data); const ok1=!d1||d>=d1; const ok2=!d2||d<=d2; const okS=!statusFiltro||(statusFiltro==='pago'?r.pago:!r.pago); return matchesQ&&ok1&&ok2&&okS;}).forEach(r=>{
+    th+=r.horas||0; tv+=r.total||0; if(!r.pago) tp+=r.total||0; const tr=document.createElement('tr'); tr.innerHTML=`<td><strong>${r.nome}</strong><div class="muted" style="font-size:11px">${r.pix}</div></td><td>${r.data}</td><td>${hhmm((r.horas||0)*60)}</td><td>${r.pago?'<span class="status pago">Pago</span>':'<span class="status pendente">Pendente</span>'}</td><td style="text-align:right"><button class="btn success" style="padding:8px 10px" onclick="togglePago('${r.id}')">${r.pago?'Desfazer':'Pagar'}</button><button class="btn danger" style="padding:8px 10px" onclick="delRow('${r.id}')">Del</button></td>`; tbody.appendChild(tr);});
+  $('chipHoras').textContent='Horas: '+hhmm(th*60); $('chipValor').textContent='Total: '+fmtBRL(tv); $('chipPendente').textContent='Pendente: '+fmtBRL(tp);
+  const horas=calcHours($('entrada').value,$('saida').value); $('horas').value=hhmm(horas*60); const vh=parseFloat(String($('valorHora').value).replace(',','.'))||0; $('total').value=fmtBRL(horas*vh);
+}
+function togglePago(id){ rows=rows.map(r=>r.id===id?{...r,pago:!r.pago}:r); persist(); render(); } function delRow(id){ rows=rows.filter(r=>r.id!==id); persist(); render(); }
+function gerarPdf(){ const w=window.open('','_blank'); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Relatório</title><style>body{font:12px Arial;margin:16px}h1{font:18px;margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}th{background:#f3f4f6}</style></head><body>'); w.document.write('<h1>Relatório de Lançamentos</h1><table><thead><tr><th>Data</th><th>Nome</th><th>Entrada</th><th>Saída</th><th>Horas</th><th>Valor/h</th><th>Total</th><th>Status</th></tr></thead><tbody>'); rows.forEach(r=>w.document.write(`<tr><td>${r.data}</td><td>${r.nome}</td><td>${r.entrada}</td><td>${r.saida}</td><td>${hhmm((r.horas||0)*60)}</td><td>R$ ${(r.valorHora||0).toFixed(2).replace('.',',')}</td><td>R$ ${(r.total||0).toFixed(2).replace('.',',')}</td><td>${r.pago?'Pago':'Pendente'}</td></tr>`)); w.document.write('</tbody></table><script>window.onload=()=>window.print()</script></body></html>'); w.document.close(); }
+['entrada','saida','valorHora'].forEach(id=>$(id).addEventListener('input',render)); ['q','de','ate','statusFiltro'].forEach(id=>$(id).addEventListener('input',render));
+document.getElementById('btnPdf').onclick=gerarPdf; document.getElementById('btnExport').onclick=()=>{ const headers=["Data","Nome completo","Entrada","Saída","Horas","Valor/h","Total","PIX","Responsável","Status","Observações"]; const lines=rows.map(r=>[r.data,r.nome,r.entrada,r.saida,hhmm((r.horas||0)*60),String(r.valorHora||0).replace('.',','),(r.total||0).toFixed(2).replace('.',','),r.pix,r.responsavel,r.pago?'Pago':'Pendente',(r.obs||'').replace(/\n/g,' ')]); const csv=[headers,...lines].map(row=>row.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`freelancers_${new Date().toISOString().slice(0,10)}.csv`; a.click(); };
+document.getElementById('btnImport').onclick=()=>$('fileCsv').click(); document.getElementById('fileCsv').addEventListener('change',ev=>{ const f=ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const lines=String(r.result||'').split(/\r?\n/).filter(Boolean); if(lines.length<=1) return; const out=[]; for(let i=1;i<lines.length;i++){ const line=lines[i]; const cells=[]; let cur='',inQ=false; for(let j=0;j<line.length;j++){const ch=line[j]; if(ch=='"'){ if(inQ && line[j+1]=='"'){cur+='"'; j++;} else {inQ=!inQ;} } else if(ch==',' && !inQ){cells.push(cur); cur='';} else {cur+=ch;} } cells.push(cur); const [data,nome,entrada,saida,horasFmt,valorHoraRaw,totalRaw,pix,responsavel,statusCsv,obs]=cells.map(c=>c.replace(/^"|"$/g,'')); const horas=calcHours(entrada,saida); const valorHora=parseFloat(String(valorHoraRaw).replace(',','.'))||0; const totalCsv=parseFloat(String(totalRaw).replace(',','.'))||0; const total=totalCsv || (horas*valorHora); const pago=String(statusCsv||'').toLowerCase().includes('pago'); out.push({id: (self.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+i), data: data||new Date().toISOString().slice(0,10), nome: nome||'', entrada: entrada||'', saida: saida||'', horas, valorHora, total, pix: pix||'', responsavel: responsavel||'', pago, obs: obs||'', createdAt: Date.now()}); } rows=[...out,...rows]; persist(); render(); }; r.readAsText(f,'utf-8'); });
+document.getElementById('btnSalvar').onclick=()=>{ const nome=$('nome').value.trim(); const entrada=$('entrada').value; const saida=$('saida').value; const pix=$('pix').value.trim(); const responsavel=$('responsavel').value.trim(); const errs=[]; if(!nome) errs.push('Informe o nome completo'); if(!entrada) errs.push('Informe a entrada'); if(!saida) errs.push('Informe a saída'); if(!pix) errs.push('Informe a chave PIX'); if(!responsavel) errs.push('Informe o responsável'); $('errors').innerHTML=errs.map(s=>`<div style="color:#ffb3b3">• ${s}</div>`).join(''); if(errs.length) return; const data=$('data').value || new Date().toISOString().slice(0,10); const horas=calcHours(entrada,saida); const valorHora=parseFloat(String($('valorHora').value).replace(',','.'))||0; const total=horas*valorHora; const obs=$('obs').value.trim(); const pago=$('markPaid').checked; const row={id: (self.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())), data, nome, entrada, saida, horas, valorHora, total, pix, responsavel, obs, pago, createdAt: Date.now()}; rows=[row, ...rows]; persist(); if($('sendWhats').checked) enviarWhats(row); $('data').value=new Date().toISOString().slice(0,10); ['nome','entrada','saida','valorHora','pix','responsavel','obs'].forEach(id=>$(id).value=''); $('markPaid').checked=false; $('errors').innerHTML=''; render(); };
+document.getElementById('btnLimpar').onclick=()=>{ ['nome','entrada','saida','valorHora','pix','responsavel','obs'].forEach(id=>$(id).value=''); $('markPaid').checked=false; $('errors').innerHTML=''; render(); };
+$('data').value=new Date().toISOString().slice(0,10); render();
+</script>
+</body></html>
